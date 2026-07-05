@@ -1,0 +1,30 @@
+{
+  "name": "stream-review-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stream Review - demo mobile-first inspirada em apps de tracking de filmes e séries, com importação TV Time e recomendações.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/smoke-test.mjs && node scripts/check-images.mjs",
+    "tmdb:check": "node scripts/check-tmdb.mjs",
+    "setup:google": "node scripts/setup-google-login.mjs",
+    "android:info": "node scripts/android-oauth-info.mjs",
+    "android:add": "npm run build && npx cap add android",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capgo/capacitor-social-login": "^8.3.33",
+    "@phosphor-icons/react": "^2.1.10",
+    "@vitejs/plugin-react": "^6.0.3",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "vite": "^8.1.3"
+  }
+}

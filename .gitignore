@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.hermes/
+.env
+.env.*
+!.env.example
+android/app/src/main/assets/public/
+android/.gradle/
+android/app/build/
+android/build/
+*.jks
+*.keystore
+!.gitkeep
