@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 
 const env = { ...process.env, ...readEnv(path.join(process.cwd(), '.env.local')) };
 const readToken = env.TMDB_READ_ACCESS_TOKEN || env.VITE_TMDB_READ_ACCESS_TOKEN || '';
@@ -19,9 +20,7 @@ if (!readToken) url.searchParams.set('api_key', apiKey);
 const headers = { accept: 'application/json' };
 if (readToken) headers.Authorization = `${['Bear','er'].join('')} ${readToken}`;
 
-const response = await fetch(url, { headers, signal: AbortSignal.timeout(12000) });
-assert.ok(response.ok, `TMDB HTTP ${response.status}`);
-const payload = await response.json();
+const payload = await requestJson(url, headers);
 assert.ok(Array.isArray(payload.results), 'TMDB deve retornar results[]');
 assert.ok(payload.results.length > 0, 'TMDB busca por Arrival deve retornar resultados');
 const best = payload.results[0];
@@ -34,4 +33,27 @@ function readEnv(file) {
     const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
     return match ? [match[1], match[2].replace(/^['"]|['"]$/g, '')] : [];
   }).filter(Boolean));
+}
+
+async function requestJson(url, headers) {
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(12000) });
+      assert.ok(response.ok, `TMDB HTTP ${response.status}`);
+      return response.json();
+    } catch (error) {
+      lastError = error;
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
+  try {
+    const args = ['-4', '-sS', '--connect-timeout', '20', '--max-time', '40', '-H', 'accept: application/json'];
+    const authHeader = headers.Authorization;
+    if (authHeader) args.push('-H', ['Authorization', authHeader].join(': '));
+    args.push(String(url));
+    return JSON.parse(execFileSync('curl', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  } catch {
+    throw lastError;
+  }
 }
