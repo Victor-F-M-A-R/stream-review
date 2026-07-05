@@ -30,9 +30,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Upload web artifact
-        uses: actions/upload-artifact@v5
-        with:
-          name: stream-review-dist
-          path: dist/
